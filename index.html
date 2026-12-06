@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qira24 — Qira Ditore & Apartamente</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; }
+    header { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 24px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 24px; font-weight: 800; color: #2563eb; letter-spacing: -0.5px; cursor: pointer; }
+    .logo span { color: #0f172a; }
+    .hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 48px 20px; text-align: center; }
+    .hero h1 { font-size: 32px; margin-bottom: 10px; }
+    .hero p { opacity: 0.9; font-size: 16px; margin-bottom: 24px; }
+    .filters { max-width: 820px; margin: 0 auto; background: #fff; padding: 12px; border-radius: 14px; display: flex; gap: 10px; flex-wrap: wrap; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+    .filters input, .filters select { flex: 1; min-width: 160px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 14px; outline: none; }
+    .container { max-width: 1140px; margin: 32px auto; padding: 0 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px; }
+    .card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; transition: 0.2s; cursor: pointer; display: flex; flex-direction: column; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+    .card img { width: 100%; height: 210px; object-fit: cover; background: #e2e8f0; }
+    .card-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
+    .card-loc { font-size: 13px; color: #64748b; margin-bottom: 12px; }
+    .card-price { font-size: 18px; font-weight: 800; color: #2563eb; }
+    .card-price span { font-size: 13px; font-weight: 400; color: #64748b; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100; overflow-y: auto; padding: 20px; }
+    .modal { max-width: 920px; margin: 20px auto; background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.25); }
+    .modal-head { padding: 18px 24px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .close-btn { background: #f1f5f9; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 20px; cursor: pointer; font-weight: bold; }
+    .modal-content { padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    @media (max-width: 768px) { .modal-content { grid-template-columns: 1fr; } }
+    .prop-img { width: 100%; height: 260px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; background: #e2e8f0; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .form-group input, .form-group select { width: 100%; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+    .btn-primary { width: 100%; padding: 14px; background: #2563eb; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+    .alert-msg { margin-top: 14px; padding: 14px; border-radius: 12px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 13.5px; line-height: 1.5; display: none; }
+    .loader { text-align: center; padding: 60px; font-size: 16px; color: #64748b; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="mbyllModal()">Qira<span>24</span></div>
+  <div style="font-size: 13px; color: #64748b; font-weight: 600;">Rezervime të sigurta 24/7</div>
+</header>
+
+<div class="hero">
+  <h1>Gjej akomodimin tënd ideal</h1>
+  <p>Rezervo direkt me kalendar në kohë reale dhe konfirmim të menjëhershëm</p>
+  <div class="filters">
+    <input type="text" id="filter-search" placeholder="Kërko sipas emrit ose qytetit..." oninput="filtroPronat()" />
+    <input type="number" id="filter-max-price" placeholder="Çmimi maksimal (€/natë)" oninput="filtroPronat()" />
+  </div>
+</div>
+
+<div class="container">
+  <div id="loading" class="loader">Duke ngarkuar pronat nga databaza...</div>
+  <div id="pronat-grid" class="grid"></div>
+</div>
+
+<div id="prop-modal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="m-title" style="font-size: 20px;">Detajet e Pronës</h2>
+      <button class="close-btn" onclick="mbyllModal()">×</button>
+    </div>
+    <div class="modal-content">
+      <div>
+        <img id="m-img" class="prop-img" src="" alt="Prona" />
+        <div id="m-loc" style="color: #64748b; font-size: 14px; margin-bottom: 8px;"></div>
+        <div id="m-price" style="font-size: 22px; font-weight: 800; color: #2563eb; margin-bottom: 12px;"></div>
+        <p id="m-desc" style="font-size: 14px; color: #334155; line-height: 1.6; white-space: pre-line;"></p>
+      </div>
+      <div>
+        <div style="padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; margin-bottom: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <button type="button" onclick="ndryshoMuajin(-1)" style="background: #f1f5f9; border: none; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-weight: bold;">‹</button>
+            <div id="cal-muaji-titulli" style="font-weight: 700; font-size: 16px;">Muaji Viti</div>
+            <button type="button" onclick="ndryshoMuajin(1)" style="background: #f1f5f9; border: none; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-weight: bold;">›</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 6px;">
+            <div>Hën</div><div>Mar</div><div>Mër</div><div>Enj</div><div>Pre</div><div>Sht</div><div>Die</div>
+          </div>
+          <div id="cal-ditet-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;"></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #64748b;">
+            <span><span style="display:inline-block;width:9px;height:9px;background:#2563eb;border-radius:50%;margin-right:4px;"></span>Zgjedhur</span>
+            <span><span style="display:inline-block;width:9px;height:9px;background:#fee2e2;border:1px solid #ef4444;border-radius:50%;margin-right:4px;"></span>Zënë</span>
+            <button type="button" onclick="pastroDatat()" style="background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;font-size:12px;">Pastro</button>
+          </div>
+          <div id="qira-box" style="margin-top: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; display: none;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #166534; margin-bottom: 4px;">
+              <span id="qira-detaje">0 netë</span>
+              <span>✓ Llogaritur</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: 800; color: #15803d; font-size: 18px;">
+              <span>Totali:</span>
+              <span id="qira-total">€0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="booking-form" onsubmit="dergoRezervimin(event)">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Data e Hyrjes</label>
+              <input type="text" id="f-hyrja" readonly required placeholder="Zgjidh në kalendar" />
+            </div>
+            <div class="form-group">
+              <label>Data e Daljes</label>
+              <input type="text" id="f-dalja" readonly required placeholder="Zgjidh në kalendar" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Emri dhe Mbiemri</label>
+            <input type="text" id="f-emri" required placeholder="Shkruani emrin tuaj" />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="f-email" required placeholder="email@shembull.com" />
+            </div>
+            <div class="form-group">
+              <label>Telefoni / WhatsApp</label>
+              <input type="text" id="f-tel" required placeholder="+383 44 ..." />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label>Mënyra e Pagesës</label>
+              <select id="f-pagesa">
+                <option value="Transfer Bankar">Transfer Bankar</option>
+                <option value="Para në dorë (Cash)">Para në dorë (Cash)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Totali për Pagesë (€)</label>
+              <input type="text" id="f-shuma" readonly required placeholder="0.00" />
+            </div>
+          </div>
+          <button type="submit" id="btn-submit" class="btn-primary">Rezervo Tani</button>
+          <div id="msg-success" class="alert-msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://google.com";
+  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
+
+  let teGjithaPronat = [];
+  let teGjithaRezervimet = [];
+  let pronaAktuale = null;
+  let sot = new Date();
+  sot.setHours(0, 0, 0, 0);
+  let muajiAktual = sot.getMonth();
+  let vitiAktual = sot.getFullYear();
+  let dataHyrjes = null;
+  let dataDaljes = null;
+  let datatEZena = [];
+
+  function merrVl(obj, celesat) {
+    for (let k of Object.keys(obj)) {
+      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
+      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
+    }
+    return "";
+  }
+
+  function formatISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function parseDateISO(str) {
+    if (!str) return null;
+    str = str.toString().trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      const p = str.substring(0, 10).split('-');
+      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    }
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
+      const p = str.split('.');
+      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+    }
+    return null;
+  }
+
+  async function ngarkoTeDhenat() {
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      teGjithaPronat = data.pronat || [];
+      teGjithaRezervimet = data.rezervimet || [];
+      document.getElementById('loading').style.display = 'none';
+      shfaqPronat(teGjithaPronat);
+      if (pronaAktuale) {
+        llogaritDatatEZenaPerPronen(pronaAktuale);
+        vizatoKalendarin();
+      }
+    } catch (err) {
+      document.getElementById('loading').innerText = "Gabim gjatë lidhjes me databazën. Ju lutem rifreskoni faqen.";
+    }
+  }
+
+  function shfaqPronat(lista) {
+    const grid = document.getElementById('pronat-grid');
+    grid.innerHTML = '';
+    if (!lista.length) {
+      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#64748b;">Nuk u gjet asnjë pronë.</div>';
+      return;
+    }
+    lista.forEach(p => {
+      const titulli = merrVl(p, ["titulli", "emri", "prona"]) || "Apartament";
+      const qyteti = merrVl(p, ["qyteti", "lokacioni", "adresa"]) || "";
+      const shteti = merrVl(p, ["shteti"]) || "";
+      const cmimi = parseFloat(merrVl(p, ["cmimi", "qmimi", "price"])) || 50;
+      const foto = merrVl(p, ["foto", "fotografia", "imazhi", "image", "foto_kryesore"]) || "https://unsplash.com";
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${foto}" alt="${titulli}" onerror="this.src='https://unsplash.com'" />
+        <div class="card-body">
+          <div>
+            <div class="card-title">${titulli}</div>
+            <div class="card-loc">${[qyteti, shteti].filter(Boolean).join(', ')}</div>
+          </div>
+          <div class="card-price">€${cmimi.toFixed(2)} <span>/ natë</span></div>
+        </div>
+      `;
+      card.onclick = () => hapModal(p);
+      grid.appendChild(card);
+    });
+  }
+
+  function filtroPronat() {
+    const q = document.getElementById('filter-search').value.toLowerCase().trim();
+    const maxP = parseFloat(document.getElementById('filter-max-price').value);
+    const filtruar = teGjithaPronat.filter(p => {
+      const titulli = merrVl(p, ["titulli", "emri", "prona"]).toString().toLowerCase();
+      const qyteti = merrVl(p, ["qyteti", "lokacioni", "shteti"]).toString().toLowerCase();
+      const cmimi = parseFloat(merrVl(p, ["cmimi", "qmimi", "price"])) || 0;
+      const matchText = !q || titulli.includes(q) || qyteti.includes(q);
+      const matchPrice = isNaN(maxP) || cmimi <= maxP;
+      return matchText && matchPrice;
+    });
+    shfaqPronat(filtruar);
+  }
+
+  function llogaritDatatEZenaPerPronen(p) {
+    const titulli = merrVl(p, ["titulli", "emri", "prona"]).toString().trim().toLowerCase();
+    const id = merrVl(p, ["id", "id_prona"]).toString().trim().toLowerCase();
+    let listaRe = [];
+
+    teGjithaRezervimet.forEach(r => {
+      const rProna = merrVl(r, ["id_prona", "prona", "titulli"]).toString().trim().toLowerCase();
+      if (rProna && (rProna === titulli || (id && rProna === id))) {
+        const d1 = parseDateISO(merrVl(r, ["data_hyrjes"]));
+        const d2 = parseDateISO(merrVl(r, ["data_daljes"]));
+        if (d1 && d2 && d2 > d1) {
+          let curr = new Date(d1);
+          while (curr < d2) {
+            listaRe.push(formatISO(curr));
+            curr.setDate(curr.getDate() + 1);
+          }
+        }
+      }
+    });
+    datatEZena = [...new Set(listaRe)];
+  }
+
+  function hapModal(p) {
+    pronaAktuale = p;
+    dataHyrjes = null;
+    dataDaljes = null;
+    document.getElementById('qira-box').style.display = 'none';
+    document.getElementById('msg-success').style.display = 'none';
+    document.getElementById('f-hyrja').value = '';
+    document.getElementById('f-dalja').value = '';
+    document.getElementById('f-shuma').value = '';
+
+    const titulli = merrVl(p, ["titulli", "emri", "prona"]) || "Apartament";
+    const qyteti = merrVl(p, ["qyteti", "lokacioni"]) || "";
+    const shteti = merrVl(p, ["shteti"]) || "";
+    const cmimi = parseFloat(merrVl(p, ["cmimi", "qmimi", "price"])) || 50;
+    const foto = merrVl(p, ["foto", "fotografia", "imazhi", "image", "foto_kryesore"]) || "https://unsplash.com";
+    const pershkrimi = merrVl(p, ["pershkrimi", "detajet", "description"]) || "";
+
+    document.getElementById('m-title').innerText = titulli;
+    document.getElementById('m-img').src = foto;
+    document.getElementById('m-loc').innerText = [qyteti, shteti].filter(Boolean).join(', ');
+    document.getElementById('m-price').innerText = `€${cmimi.toFixed(2)} / natë`;
+    document.getElementById('m-desc').innerText = pershkrimi;
+
+    llogaritDatatEZenaPerPronen(p);
+    vizatoKalendarin();
+    document.getElementById('prop-modal').style.display = 'block';
+  }
+
+  function mbyllModal() {
+    document.getElementById('prop-modal').style.display = 'none';
+    pronaAktuale = null;
+  }
+
+  function vizatoKalendarin() {
+    if (!pronaAktuale) return;
+    document.getElementById('cal-muaji-titulli').innerText = muajtShqip[muajiAktual] + ' ' + vitiAktual;
+    const grid = document.getElementById('cal-ditet-grid');
+    grid.innerHTML = '';
+
+    let ditaPare = new Date(vitiAktual, muajiAktual, 1).getDay();
+    ditaPare = ditaPare === 0 ? 6 : ditaPare - 1;
+    const ditetNeMuaj = new Date(vitiAktual, muajiAktual + 1, 0).getDate();
+    const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
+
+    for (let i = 0; i < ditaPare; i++) grid.appendChild(document.createElement('div'));
+
+    for (let d = 1; d <= ditetNeMuaj; d++) {
+      const dataKjo = new Date(vitiAktual, muajiAktual, d);
+      const iso = formatISO(dataKjo);
+      const cell = document.createElement('div');
+      cell.style.padding = '7px 2px';
+      cell.style.borderRadius = '8px';
+      cell.style.fontSize = '13px';
+
+      const eshteKaluar = dataKjo < sot;
+      const eshteZene = datatEZena.includes(iso);
+      const eshteEnd = dataDaljes && dataKjo.getTime() === dataDaljes.getTime();
+      const ditaPara = new Date(dataKjo);
+      ditaPara.setDate(ditaPara.getDate() - 1);
+      const mundTeJeteCheckout = eshteZene && !datatEZena.includes(formatISO(ditaPara)) && dataHyrjes && !dataDaljes && dataKjo > dataHyrjes;
+
+      if (eshteKaluar) {
+        cell.style.color = '#cbd5e1';
+        cell.innerHTML = `<div>${d}</div>`;
+      } else if (eshteEnd) {
+        cell.style.background = '#2563eb';
+        cell.style.color = '#fff';
+        cell.style.fontWeight = 'bold';
+        cell.style.cursor = 'pointer';
+        cell.innerHTML = `<div>${d}</div><div style="font-size:9px;">Dalje</div>`;
+        cell.onclick = () => klikoDaten(dataKjo);
+      } else if (eshteZene && !mundTeJeteCheckout) {
+        cell.style.background = '#fee2e2';
+        cell.style.color = '#ef4444';
+        cell.style.textDecoration = 'line-through';
+        cell.innerHTML = `<div>${d}</div><div style="font-size:9px;">Zënë</div>`;
+      } else if (mundTeJeteCheckout) {
+        cell.style.background = '#fef3c7';
+        cell.style.color = '#b45309';
+        cell.style.cursor = 'pointer';
+        cell.innerHTML = `<div>${d}</div><div style="font-size:9px;">Dalje</div>`;
+        cell.onclick = () => klikoDaten(dataKjo);
+      } else {
+        cell.style.cursor = 'pointer';
+        const eshteStart = dataHyrjes && dataKjo.getTime() === dataHyrjes.getTime();
+        const eshteMes = dataHyrjes && dataDaljes && dataKjo > dataHyrjes && dataKjo < dataDaljes;
+        if (eshteStart) {
+          cell.style.background = '#2563eb';
+          cell.style.color = '#fff';
+          cell.style.fontWeight = 'bold';
+        } else if (eshteMes) {
+          cell.style.background = '#dbeafe';
+          cell.style.color = '#1e40af';
+        } else {
+          cell.style.background = '#f8fafc';
+        }
+        cell.innerHTML = `<div>${d}</div><div style="font-size:10px;opacity:0.75;">€${cmimi}</div>`;
+        cell.onclick = () => klikoDaten(dataKjo);
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function klikoDaten(dataZgjedhur) {
+    if (!dataHyrjes || (dataHyrjes && dataDaljes) || dataZgjedhur <= dataHyrjes) {
+      if (datatEZena.includes(formatISO(dataZgjedhur))) return;
+      dataHyrjes = dataZgjedhur;
+      dataDaljes = null;
+      document.getElementById('qira-box').style.display = 'none';
+      document.getElementById('f-hyrja').value = '';
+      document.getElementById('f-dalja').value = '';
+      document.getElementById('f-shuma').value = '';
+    } else {
+      let curr = new Date(dataHyrjes);
+      curr.setDate(curr.getDate() + 1);
+      while (curr < dataZgjedhur) {
+        if (datatEZena.includes(formatISO(curr))) {
+          alert("Kjo periudhë përfshin data të zëna!");
+          return;
+        }
+        curr.setDate(curr.getDate() + 1);
+      }
+      dataDaljes = dataZgjedhur;
+      const netet = Math.round((dataDaljes - dataHyrjes) / (1000 * 60 * 60 * 24));
+      const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
+      const totali = netet * cmimi;
+
+      document.getElementById('qira-detaje').innerText = `${netet} ${netet === 1 ? 'natë' : 'netë'} × €${cmimi.toFixed(2)}`;
+      document.getElementById('qira-total').innerText = `€${totali.toFixed(2)}`;
+      document.getElementById('qira-box').style.display = 'block';
+
+      document.getElementById('f-hyrja').value = formatISO(dataHyrjes);
+      document.getElementById('f-dalja').value = formatISO(dataDaljes);
+      document.getElementById('f-shuma').value = totali.toFixed(2);
+    }
+    vizatoKalendarin();
+  }
+
+  function pastroDatat() {
+    dataHyrjes = null;
+    dataDaljes = null;
+    document.getElementById('qira-box').style.display = 'none';
+    document.getElementById('f-hyrja').value = '';
+    document.getElementById('f-dalja').value = '';
+    document.getElementById('f-shuma').value = '';
+    vizatoKalendarin();
+  }
+
+  function ndryshoMuajin(hapi) {
+    muajiAktual += hapi;
+    if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
+    if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
+    vizatoKalendarin();
+  }
+
+  async function dergoRezervimin(e) {
+    e.preventDefault();
+    if (!dataHyrjes || !dataDaljes) {
+      alert("Ju lutem zgjidhni datën e hyrjes dhe të daljes në kalendar!");
+      return;
+    }
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerText = "Duke regjistruar...";
+
+    const titulliProna = merrVl(pronaAktuale, ["titulli", "emri", "prona"]);
+    const payload = {
+      ID_Prona: titulliProna,
+      Emri_Mysafirit: document.getElementById('f-emri').value.trim(),
+      Email_Mysafirit: document.getElementById('f-email').value.trim(),
+      Telefoni: document.getElementById('f-tel').value.trim(),
+      Data_Hyrjes: document.getElementById('f-hyrja').value,
+      Data_Daljes: document.getElementById('f-dalja').value,
+      SHUMA_PAGUAR: document.getElementById('f-shuma').value,
+      MENYRA_PAGESES: document.getElementById('f-pagesa').value
+    };
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      teGjithaRezervimet.push(payload);
+      llogaritDatatEZenaPerPronen(pronaAktuale);
+      pastroDatat();
+      document.getElementById('booking-form').reset();
+
+      const msgBox = document.getElementById('msg-success');
+      msgBox.innerHTML = "<strong>⏳ Kërkesa u regjistrua dhe datat u bllokuan përkohësisht për 5 minuta!</strong><br>Sapo administratori të konfirmojë pagesën tuaj, do të merrni email-in zyrtar të konfirmimit. <em>Vërejtje: Nëse pagesa nuk konfirmohet brenda 5 minutave, datat zhbllokohen automatikisht.</em>";
+      msgBox.style.display = 'block';
+    } catch (err) {
+      alert("Ndodhi një gabim gjatë dërgimit. Provoni përsëri.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Rezervo Tani";
+    }
+  }
+
+  ngarkoTeDhenat();
+</script>
+</body>
+</html>
