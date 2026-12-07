@@ -7,10 +7,15 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #f8fafc; color: #0f172a; }
-    header { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 16px 24px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; }
+    header { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .logo { font-size: 24px; font-weight: 800; color: #2563eb; cursor: pointer; }
     .logo span { color: #0f172a; }
-    .hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 42px 20px; text-align: center; }
+    .nav-btns { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn-nav { padding: 9px 15px; border-radius: 10px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; }
+    .btn-nav:hover { background: #f1f5f9; }
+    .btn-host { background: #2563eb; color: #fff; border: none; }
+    .btn-host:hover { background: #1d4ed8; }
+    .hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 40px 20px; text-align: center; }
     .hero h1 { font-size: 30px; margin-bottom: 8px; }
     .hero p { opacity: 0.9; font-size: 15px; margin-bottom: 20px; }
     .filters { max-width: 780px; margin: 0 auto; background: #fff; padding: 10px; border-radius: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
@@ -26,6 +31,7 @@
     .card-price { font-size: 18px; font-weight: 800; color: #2563eb; }
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 100; overflow-y: auto; padding: 16px; }
     .modal { max-width: 900px; margin: 16px auto; background: #fff; border-radius: 18px; overflow: hidden; }
+    .modal-sm { max-width: 460px; margin: 30px auto; background: #fff; border-radius: 18px; overflow: hidden; }
     .modal-head { padding: 16px 22px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
     .close-btn { background: #f1f5f9; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; }
     .modal-content { padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -33,7 +39,7 @@
     .prop-img { width: 100%; height: 240px; object-fit: cover; border-radius: 12px; margin-bottom: 12px; background: #e2e8f0; }
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
-    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
     .btn-primary { width: 100%; padding: 13px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
     .btn-primary:disabled { background: #94a3b8; }
     .alert-msg { margin-top: 12px; padding: 12px; border-radius: 10px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 13px; display: none; }
@@ -41,8 +47,12 @@
 </head>
 <body>
 <header>
-  <div class="logo" onclick="mbyllModal()">Qira<span>24</span></div>
-  <div style="font-size: 13px; color: #64748b; font-weight: 600;">Rezervime 24/7</div>
+  <div class="logo" onclick="mbyllTeGjitha()">Qira<span>24</span></div>
+  <div class="nav-btns" id="nav-area">
+    <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+    <button class="btn-nav" onclick="hapAuth('login')">Hyr</button>
+    <button class="btn-nav" onclick="hapAuth('register')">Regjistrohu</button>
+  </div>
 </header>
 <div class="hero">
   <h1>Gjej akomodimin tënd ideal</h1>
@@ -60,7 +70,7 @@
   <div class="modal">
     <div class="modal-head">
       <h2 id="m-title" style="font-size: 19px;">Detajet e Pronës</h2>
-      <button class="close-btn" onclick="mbyllModal()">×</button>
+      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
     </div>
     <div class="modal-content">
       <div>
@@ -111,48 +121,175 @@
     </div>
   </div>
 </div>
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbwm_kC_2C50Q85aw_AtRuIX4RBEac9b--jBxqqcbNqt65ZenAi9D4bjNRhl5_tUgJ4/exec";
-  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
 
-  let teGjithaPronat = [];
-  let teGjithaRezervimet = [];
-  let pronaAktuale = null;
-  let sot = new Date();
-  sot.setHours(0, 0, 0, 0);
-  let muajiAktual = sot.getMonth();
-  let vitiAktual = sot.getFullYear();
-  let dataHyrjes = null;
-  let dataDaljes = null;
-  let datatEZena = [];
+<div id="auth-modal" class="modal-bg">
+  <div class="modal-sm">
+    <div class="modal-head">
+      <h2 id="auth-title" style="font-size: 18px;">Hyr në Qira24</h2>
+      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
+    </div>
+    <div style="padding: 20px;">
+      <form id="auth-form" onsubmit="procesoAuth(event)">
+        <div class="form-group" id="auth-name-box" style="display:none;">
+          <label>Emri i plotë / Kompania</label>
+          <input type="text" id="a-emri" placeholder="Shkruani emrin" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="a-email" required placeholder="email@shembull.com" />
+        </div>
+        <div class="form-group" id="auth-tel-box" style="display:none;">
+          <label>Telefoni / WhatsApp</label>
+          <input type="text" id="a-tel" placeholder="+383 44 ..." />
+        </div>
+        <div class="form-group">
+          <label>Fjalëkalimi</label>
+          <input type="password" id="a-pass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="btn-auth" class="btn-primary">Vazhdo</button>
+      </form>
+    </div>
+  </div>
+</div>
 
-  function merrVl(obj, celesat) {
-    for (let k of Object.keys(obj)) {
-      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
-      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
-    }
-    return "";
-  }
+<div id="host-modal" class="modal-bg">
+  <div class="modal-sm" style="max-width: 540px;">
+    <div class="modal-head">
+      <h2 style="font-size: 18px;">Listo një Pronë të Re</h2>
+      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
+    </div>
+    <div style="padding: 20px;">
+      <form id="host-form" onsubmit="shtoProneTeRe(event)">
+        <div class="form-group"><label>Titulli i Pronës *</label><input type="text" id="p-titulli" required placeholder="p.sh. Apartament Luksoz Qendër" /></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group"><label>Qyteti *</label><input type="text" id="p-qyteti" required placeholder="Prishtinë / Sarandë" /></div>
+          <div class="form-group"><label>Shteti *</label><input type="text" id="p-shteti" required placeholder="Kosovë / Shqipëri" /></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group"><label>Çmimi për natë (€) *</label><input type="number" id="p-cmimi" required placeholder="50" /></div>
+          <div class="form-group"><label>Email i Pronarit *</label><input type="email" id="p-email" required placeholder="pronari@email.com" /></div>
+        </div>
+        <div class="form-group"><label>Linku i Fotos Kryesore (URL) *</label><input type="url" id="p-foto" required placeholder="https://..." /></div>
+        <div class="form-group"><label>Pajisjet (Wi-Fi, Parking, Klimë...)</label><input type="text" id="p-pajisjet" placeholder="Wi-Fi, Parking, Kuzhinë, TV" /></div>
+        <div class="form-group"><label>Përshkrimi i Pronës</label><textarea id="p-pershkrimi" rows="3" placeholder="Detaje rreth apartamentit..."></textarea></div>
+        <button type="submit" id="btn-host-submit" class="btn-primary">Publiko Pronën</button>
+      </form>
+    </div>
+  </div>
+</div>
+<div id="prop-modal" class="modal-bg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="m-title" style="font-size: 19px;">Detajet e Pronës</h2>
+      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
+    </div>
+    <div class="modal-content">
+      <div>
+        <img id="m-img" class="prop-img" src="" alt="Prona" />
+        <div id="m-loc" style="color: #64748b; font-size: 14px; margin-bottom: 6px;"></div>
+        <div id="m-price" style="font-size: 20px; font-weight: 800; color: #2563eb; margin-bottom: 8px;"></div>
+        <div id="m-pajisjet" style="font-size: 13px; color: #475569; margin-bottom: 8px; font-weight: 600;"></div>
+        <p id="m-desc" style="font-size: 14px; color: #334155; line-height: 1.5; white-space: pre-line;"></p>
+      </div>
+      <div>
+        <div style="padding: 14px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <button type="button" onclick="ndryshoMuajin(-1)" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-weight:bold;">‹</button>
+            <div id="cal-muaji-titulli" style="font-weight: 700;">Muaji Viti</div>
+            <button type="button" onclick="ndryshoMuajin(1)" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-weight:bold;">›</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 5px;">
+            <div>Hën</div><div>Mar</div><div>Mër</div><div>Enj</div><div>Pre</div><div>Sht</div><div>Die</div>
+          </div>
+          <div id="cal-ditet-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;"></div>
+          <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #64748b;">
+            <span>● Zgjedhur</span><span>● Zënë</span>
+            <button type="button" onclick="pastroDatat()" style="background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;">Pastro</button>
+          </div>
+          <div id="qira-box" style="margin-top: 10px; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: none;">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #166534;"><span id="qira-detaje">0 netë</span><span>✓</span></div>
+            <div style="display: flex; justify-content: space-between; font-weight: 800; color: #15803d; font-size: 17px;"><span>Totali:</span><span id="qira-total">€0.00</span></div>
+          </div>
+        </div>
+        <form id="booking-form" onsubmit="dergoRezervimin(event)">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="form-group"><label>Hyrja</label><input type="text" id="f-hyrja" readonly required placeholder="Kalendari" /></div>
+            <div class="form-group"><label>Dalja</label><input type="text" id="f-dalja" readonly required placeholder="Kalendari" /></div>
+          </div>
+          <div class="form-group"><label>Emri dhe Mbiemri</label><input type="text" id="f-emri" required /></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="form-group"><label>Email</label><input type="email" id="f-email" required /></div>
+            <div class="form-group"><label>Telefoni</label><input type="text" id="f-tel" required /></div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="form-group"><label>Pagesa</label><select id="f-pagesa"><option value="Transfer Bankar">Transfer Bankar</option><option value="Para në dorë (Cash)">Para në dorë (Cash)</option></select></div>
+            <div class="form-group"><label>Totali (€)</label><input type="text" id="f-shuma" readonly required /></div>
+          </div>
+          <button type="submit" id="btn-submit" class="btn-primary">Rezervo Tani</button>
+          <div id="msg-success" class="alert-msg"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 
-  function formatISO(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
+<div id="auth-modal" class="modal-bg">
+  <div class="modal-sm">
+    <div class="modal-head">
+      <h2 id="auth-title" style="font-size: 18px;">Hyr në Qira24</h2>
+      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
+    </div>
+    <div style="padding: 20px;">
+      <form id="auth-form" onsubmit="procesoAuth(event)">
+        <div class="form-group" id="auth-name-box" style="display:none;">
+          <label>Emri i plotë / Kompania</label>
+          <input type="text" id="a-emri" placeholder="Shkruani emrin" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="a-email" required placeholder="email@shembull.com" />
+        </div>
+        <div class="form-group" id="auth-tel-box" style="display:none;">
+          <label>Telefoni / WhatsApp</label>
+          <input type="text" id="a-tel" placeholder="+383 44 ..." />
+        </div>
+        <div class="form-group">
+          <label>Fjalëkalimi</label>
+          <input type="password" id="a-pass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" id="btn-auth" class="btn-primary">Vazhdo</button>
+      </form>
+    </div>
+  </div>
+</div>
 
-  function parseDateISO(str) {
-    if (!str) return null;
-    str = str.toString().trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-      const p = str.substring(0, 10).split('-');
-      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-    }
-    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
-      const p = str.split('.');
-      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
-    }
-    return null;
-  }
-
+<div id="host-modal" class="modal-bg">
+  <div class="modal-sm" style="max-width: 540px;">
+    <div class="modal-head">
+      <h2 style="font-size: 18px;">Listo një Pronë të Re</h2>
+      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
+    </div>
+    <div style="padding: 20px;">
+      <form id="host-form" onsubmit="shtoProneTeRe(event)">
+        <div class="form-group"><label>Titulli i Pronës *</label><input type="text" id="p-titulli" required placeholder="p.sh. Apartament Luksoz Qendër" /></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group"><label>Qyteti *</label><input type="text" id="p-qyteti" required placeholder="Prishtinë / Sarandë" /></div>
+          <div class="form-group"><label>Shteti *</label><input type="text" id="p-shteti" required placeholder="Kosovë / Shqipëri" /></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="form-group"><label>Çmimi për natë (€) *</label><input type="number" id="p-cmimi" required placeholder="50" /></div>
+          <div class="form-group"><label>Email i Pronarit *</label><input type="email" id="p-email" required placeholder="pronari@email.com" /></div>
+        </div>
+        <div class="form-group"><label>Linku i Fotos Kryesore (URL) *</label><input type="url" id="p-foto" required placeholder="https://..." /></div>
+        <div class="form-group"><label>Pajisjet (Wi-Fi, Parking, Klimë...)</label><input type="text" id="p-pajisjet" placeholder="Wi-Fi, Parking, Kuzhinë, TV" /></div>
+        <div class="form-group"><label>Përshkrimi i Pronës</label><textarea id="p-pershkrimi" rows="3" placeholder="Detaje rreth apartamentit..."></textarea></div>
+        <button type="submit" id="btn-host-submit" class="btn-primary">Publiko Pronën</button>
+      </form>
+    </div>
+  </div>
+</div>
   function ngarkoTeDhenat() {
+    perditesoNav();
     const cbName = "qira24Callback_" + Date.now();
     window[cbName] = function(data) {
       delete window[cbName];
@@ -161,6 +298,7 @@
         return !st || st === "aktiv";
       });
       teGjithaRezervimet = data.rezervimet || [];
+      teGjitheUsers = data.users || [];
       document.getElementById('loading').style.display = 'none';
       shfaqPronat(teGjithaPronat);
       if (pronaAktuale) {
@@ -242,6 +380,7 @@
     });
     datatEZena = [...new Set(listaRe)];
   }
+
   function hapModal(p) {
     pronaAktuale = p;
     dataHyrjes = null;
@@ -270,11 +409,6 @@
     llogaritDatatEZenaPerPronen(p);
     vizatoKalendarin();
     document.getElementById('prop-modal').style.display = 'block';
-  }
-
-  function mbyllModal() {
-    document.getElementById('prop-modal').style.display = 'none';
-    pronaAktuale = null;
   }
 
   function vizatoKalendarin() {
@@ -377,83 +511,73 @@
 
       document.getElementById('f-hyrja').value = formatISO(dataHyrjes);
       document.getElementById('f-dalja').value = formatISO(dataDaljes);
-      document.getElementById('f-shuma').value = totali.toFixed(2);
-    }
-    vizatoKalendarin();
-  }
-
-  function pastroDatat() {
-    dataHyrjes = null;
-    dataDaljes = null;
-    document.getElementById('qira-box').style.display = 'none';
-    document.getElementById('f-hyrja').value = '';
-    document.getElementById('f-dalja').value = '';
-    document.getElementById('f-shuma').value = '';
-    vizatoKalendarin();
-  }
-
-  function ndryshoMuajin(hapi) {
-    muajiAktual += hapi;
-    if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
-    if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
-    vizatoKalendarin();
-  }
-
-  async function dergoRezervimin(e) {
-    e.preventDefault();
-    if (!dataHyrjes || !dataDaljes) {
-      alert("Ju lutem zgjidhni datën e hyrjes dhe të daljes në kalendar!");
-      return;
-    }
-    const btn = document.getElementById('btn-submit');
-    btn.disabled = true;
-    btn.innerText = "Duke regjistruar...";
-
-    const titulliProna = merrVl(pronaAktuale, ["titulli", "emri", "prona"]);
-    const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
-    const netet = Math.round((dataDaljes - dataHyrjes) / (1000 * 60 * 60 * 24));
-    const totali = (netet * cmimi).toFixed(2);
-
-    const payload = {
-      ID_Prona: titulliProna,
-      Emri_Klientit: document.getElementById('f-emri').value.trim(),
-      Emri_Mysafirit: document.getElementById('f-emri').value.trim(),
-      EMAIL_MYSAFIRIT: document.getElementById('f-email').value.trim(),
-      Tel_Klientit: document.getElementById('f-tel').value.trim(),
-      Data_Hyrjes: document.getElementById('f-hyrja').value,
-      Data_Daljes: document.getElementById('f-dalja').value,
-      NETET: netet,
-      "CMIMI PER NATE": cmimi,
-      "TOTALI EURO": totali,
-      SHUMA_PAGUAR: totali,
-      MENYRA_PAGESES: document.getElementById('f-pagesa').value
-    };
-
-    try {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      teGjithaRezervimet.push(payload);
-      llogaritDatatEZenaPerPronen(pronaAktuale);
-      pastroDatat();
-      document.getElementById('booking-form').reset();
-
-      const msgBox = document.getElementById('msg-success');
-      msgBox.innerHTML = "<strong>⏳ Kërkesa u regjistrua dhe datat u bllokuan përkohësisht për 5 minuta!</strong><br>Sapo administratori të konfirmojë pagesën tuaj, do të merrni email-in zyrtar të konfirmimit. <em>Vërejtje: Nëse pagesa nuk konfirmohet brenda 5 minutave, datat zhbllokohen automatikisht.</em>";
-      msgBox.style.display = 'block';
-    } catch (err) {
-      alert("Ndodhi një gabim gjatë dërgimit. Provoni përsëri.");
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "Rezervo Tani";
-    }
-  }
-
-  ngarkoTeDhenat();
-</script>
-</body>
-</html>
+document.getElementById('f-shuma').value = totali.toFixed(2);
+}
+vizatoKalendarin();
+}
+function pastroDatat() {
+dataHyrjes = null;
+dataDaljes = null;
+document.getElementById('qira-box').style.display = 'none';
+document.getElementById('f-hyrja').value = '';
+document.getElementById('f-dalja').value = '';
+document.getElementById('f-shuma').value = '';
+vizatoKalendarin();
+}
+function ndryshoMuajin(hapi) {
+muajiAktual += hapi;
+if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
+if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
+vizatoKalendarin();
+}
+async function dergoRezervimin(e) {
+e.preventDefault();
+if (!dataHyrjes || !dataDaljes) {
+alert("Ju lutem zgjidhni datën e hyrjes dhe të daljes në kalendar!");
+return;
+}
+const btn = document.getElementById('btn-submit');
+btn.disabled = true;
+btn.innerText = "Duke regjistruar...";
+const titulliProna = merrVl(pronaAktuale, ["titulli", "emri", "prona"]);
+const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
+const netet = Math.round((dataDaljes - dataHyrjes) / (1000 * 60 * 60 * 24));
+const totali = (netet * cmimi).toFixed(2);
+const payload = {
+veprimi: "rezervim",
+ID_Prona: titulliProna,
+Emri_Klientit: document.getElementById('f-emri').value.trim(),
+Emri_Mysafirit: document.getElementById('f-emri').value.trim(),
+EMAIL_MYSAFIRIT: document.getElementById('f-email').value.trim(),
+Tel_Klientit: document.getElementById('f-tel').value.trim(),
+Data_Hyrjes: document.getElementById('f-hyrja').value,
+Data_Daljes: document.getElementById('f-dalja').value,
+NETET: netet,
+"CMIMI PER NATE": cmimi,
+"TOTALI EURO": totali,
+SHUMA_PAGUAR: totali,
+MENYRA_PAGESES: document.getElementById('f-pagesa').value
+};
+try {
+await fetch(API_URL, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(payload)
+});
+teGjithaRezervimet.push(payload);
+llogaritDatatEZenaPerPronen(pronaAktuale);
+pastroDatat();
+document.getElementById('booking-form').reset();
+const msgBox = document.getElementById('msg-success');
+msgBox.innerHTML = "⏳ Kërkesa u regjistrua dhe datat u bllokuan përkohësisht për 5 minuta!
+Sapo administratori të konfirmojë pagesën tuaj, do të merrni email-in zyrtar të konfirmimit. Vërejtje: Nëse pagesa nuk konfirmohet brenda 5 minutave, datat zhbllokohen automatikisht.";
+msgBox.style.display = 'block';
+} catch (err) {
+alert("Ndodhi një gabim gjatë dërgimit. Provoni përsëri.");
+} finally {
+btn.disabled = false;
+btn.innerText = "Rezervo Tani";
+}
+}
+ngarkoTeDhenat();
