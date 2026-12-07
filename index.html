@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="sq">
 <head>
@@ -163,8 +164,12 @@
       teGjithaRezervimet = data.rezervimet || [];
       document.getElementById('loading').style.display = 'none';
       shfaqPronat(teGjithaPronat);
+      if (pronaAktuale) {
+        llogaritDatatEZenaPerPronen(pronaAktuale);
+        vizatoKalendarin();
+      }
     } catch (err) {
-      document.getElementById('loading').innerText = "Gabim gjatë lidhjes me databazën. Rifreskoni faqen.";
+      document.getElementById('loading').innerText = "Gabim gjatë lidhjes me databazën. Ju lutem rifreskoni faqen.";
     }
   }
 
@@ -187,8 +192,10 @@
       card.innerHTML = `
         <img src="${foto}" alt="${titulli}" onerror="this.src='https://unsplash.com'" />
         <div class="card-body">
-          <div class="card-title">${titulli}</div>
-          <div class="card-loc">${[qyteti, shteti].filter(Boolean).join(', ')}</div>
+          <div>
+            <div class="card-title">${titulli}</div>
+            <div class="card-loc">${[qyteti, shteti].filter(Boolean).join(', ')}</div>
+          </div>
           <div class="card-price">€${cmimi.toFixed(2)} <span style="font-size:13px;font-weight:400;color:#64748b;">/ natë</span></div>
         </div>
       `;
@@ -200,18 +207,22 @@
   function filtroPronat() {
     const q = document.getElementById('filter-search').value.toLowerCase().trim();
     const maxP = parseFloat(document.getElementById('filter-max-price').value);
-    shfaqPronat(teGjithaPronat.filter(p => {
+    const filtruar = teGjithaPronat.filter(p => {
       const titulli = merrVl(p, ["titulli", "emri", "prona"]).toString().toLowerCase();
       const qyteti = merrVl(p, ["qyteti", "lokacioni", "shteti"]).toString().toLowerCase();
       const cmimi = parseFloat(merrVl(p, ["cmimi", "qmimi", "price"])) || 0;
-      return (!q || titulli.includes(q) || qyteti.includes(q)) && (isNaN(maxP) || cmimi <= maxP);
-    }));
+      const matchText = !q || titulli.includes(q) || qyteti.includes(q);
+      const matchPrice = isNaN(maxP) || cmimi <= maxP;
+      return matchText && matchPrice;
+    });
+    shfaqPronat(filtruar);
   }
 
   function llogaritDatatEZenaPerPronen(p) {
     const titulli = merrVl(p, ["titulli", "emri", "prona"]).toString().trim().toLowerCase();
     const id = merrVl(p, ["id", "id_prona"]).toString().trim().toLowerCase();
     let listaRe = [];
+
     teGjithaRezervimet.forEach(r => {
       const rProna = merrVl(r, ["id_prona", "prona", "titulli"]).toString().trim().toLowerCase();
       if (rProna && (rProna === titulli || (id && rProna === id))) {
@@ -228,11 +239,16 @@
     });
     datatEZena = [...new Set(listaRe)];
   }
-
   function hapModal(p) {
     pronaAktuale = p;
-    pastroDatat();
+    dataHyrjes = null;
+    dataDaljes = null;
+    document.getElementById('qira-box').style.display = 'none';
     document.getElementById('msg-success').style.display = 'none';
+    document.getElementById('f-hyrja').value = '';
+    document.getElementById('f-dalja').value = '';
+    document.getElementById('f-shuma').value = '';
+
     const titulli = merrVl(p, ["titulli", "emri", "prona"]) || "Apartament";
     const qyteti = merrVl(p, ["qyteti", "lokacioni"]) || "";
     const shteti = merrVl(p, ["shteti"]) || "";
@@ -263,6 +279,7 @@
     document.getElementById('cal-muaji-titulli').innerText = muajtShqip[muajiAktual] + ' ' + vitiAktual;
     const grid = document.getElementById('cal-ditet-grid');
     grid.innerHTML = '';
+
     let ditaPare = new Date(vitiAktual, muajiAktual, 1).getDay();
     ditaPare = ditaPare === 0 ? 6 : ditaPare - 1;
     const ditetNeMuaj = new Date(vitiAktual, muajiAktual + 1, 0).getDate();
@@ -310,9 +327,16 @@
         cell.style.cursor = 'pointer';
         const eshteStart = dataHyrjes && dataKjo.getTime() === dataHyrjes.getTime();
         const eshteMes = dataHyrjes && dataDaljes && dataKjo > dataHyrjes && dataKjo < dataDaljes;
-        if (eshteStart) { cell.style.background = '#2563eb'; cell.style.color = '#fff'; cell.style.fontWeight = 'bold'; }
-        else if (eshteMes) { cell.style.background = '#dbeafe'; cell.style.color = '#1e40af'; }
-        else { cell.style.background = '#f8fafc'; }
+        if (eshteStart) {
+          cell.style.background = '#2563eb';
+          cell.style.color = '#fff';
+          cell.style.fontWeight = 'bold';
+        } else if (eshteMes) {
+          cell.style.background = '#dbeafe';
+          cell.style.color = '#1e40af';
+        } else {
+          cell.style.background = '#f8fafc';
+        }
         cell.innerHTML = `<div>${d}</div><div style="font-size:10px;opacity:0.75;">€${cmimi}</div>`;
         cell.onclick = () => klikoDaten(dataKjo);
       }
@@ -333,63 +357,100 @@
       let curr = new Date(dataHyrjes);
       curr.setDate(curr.getDate() + 1);
       while (curr < dataZgjedhur) {
-        if (datatEZena.includes(formatISO(curr))) { alert("Kjo periudhë përfshin data të zëna!"); return; }
+        if (datatEZena.includes(formatISO(curr))) {
+          alert("Kjo periudhë përfshin data të zëna!");
+          return;
+        }
         curr.setDate(curr.getDate() + 1);
       }
       dataDaljes = dataZgjedhur;
       const netet = Math.round((dataDaljes - dataHyrjes) / (1000 * 60 * 60 * 24));
-const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
-const totali = netet * cmimi;
-document.getElementById('qira-detaje').innerText = ${netet} ${netet === 1 ? 'natë' : 'netë'} × €${cmimi.toFixed(2)};
-document.getElementById('qira-total').innerText = €${totali.toFixed(2)};
-document.getElementById('qira-box').style.display = 'block';
-document.getElementById('f-hyrja').value = formatISO(dataHyrjes);
-document.getElementById('f-dalja').value = formatISO(dataDaljes);
-document.getElementById('f-shuma').value = totali.toFixed(2);
-}
-vizatoKalendarin();
-}
-function pastroDatat() {
-dataHyrjes = null; dataDaljes = null;
-document.getElementById('qira-box').style.display = 'none';
-document.getElementById('f-hyrja').value = '';
-document.getElementById('f-dalja').value = '';
-document.getElementById('f-shuma').value = '';
-vizatoKalendarin();
-}
-function ndryshoMuajin(hapi) {
-muajiAktual += hapi;
-if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
-if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
-vizatoKalendarin();
-}
-async function dergoRezervimin(e) {
-e.preventDefault();
-if (!dataHyrjes || !dataDaljes) { alert("Zgjidhni datën e hyrjes dhe daljes!"); return; }
-const btn = document.getElementById('btn-submit');
-btn.disabled = true; btn.innerText = "Duke regjistruar...";
-const titulliProna = merrVl(pronaAktuale, ["titulli", "emri", "prona"]);
-const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
-const netet = Math.round((dataDaljes - dataHyrjes) / (1000 * 60 * 60 * 24));
-const totali = (netet * cmimi).toFixed(2);
-const payload = {
-ID_Prona: titulliProna, Emri_Klientit: document.getElementById('f-emri').value.trim(),
-Emri_Mysafirit: document.getElementById('f-emri').value.trim(), EMAIL_MYSAFIRIT: document.getElementById('f-email').value.trim(),
-Tel_Klientit: document.getElementById('f-tel').value.trim(), Data_Hyrjes: document.getElementById('f-hyrja').value,
-Data_Daljes: document.getElementById('f-dalja').value, NETET: netet, "CMIMI PER NATE": cmimi,
-"TOTALI EURO": totali, SHUMA_PAGUAR: totali, MENYRA_PAGESES: document.getElementById('f-pagesa').value
-};
-try {
-await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-teGjithaRezervimet.push(payload);
-llogaritDatatEZenaPerPronen(pronaAktuale);
-pastroDatat();
-document.getElementById('booking-form').reset();
-const msgBox = document.getElementById('msg-success');
-msgBox.innerHTML = "⏳ Kërkesa u regjistrua dhe datat u bllokuan për 5 minuta!
-Sapo administratori të konfirmojë pagesën, do të merrni email-in zyrtar. Nëse nuk konfirmohet brenda 5 minutave, datat zhbllokohen automatikisht.";
-msgBox.style.display = 'block';
-} catch (err) { alert("Gabim gjatë dërgimit."); }
-finally { btn.disabled = false; btn.innerText = "Rezervo Tani"; }
-}
-ngarkoTeDhenat();
+      const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
+      const totali = netet * cmimi;
+
+      document.getElementById('qira-detaje').innerText = `${netet} ${netet === 1 ? 'natë' : 'netë'} × €${cmimi.toFixed(2)}`;
+      document.getElementById('qira-total').innerText = `€${totali.toFixed(2)}`;
+      document.getElementById('qira-box').style.display = 'block';
+
+      document.getElementById('f-hyrja').value = formatISO(dataHyrjes);
+      document.getElementById('f-dalja').value = formatISO(dataDaljes);
+      document.getElementById('f-shuma').value = totali.toFixed(2);
+    }
+    vizatoKalendarin();
+  }
+
+  function pastroDatat() {
+    dataHyrjes = null;
+    dataDaljes = null;
+    document.getElementById('qira-box').style.display = 'none';
+    document.getElementById('f-hyrja').value = '';
+    document.getElementById('f-dalja').value = '';
+    document.getElementById('f-shuma').value = '';
+    vizatoKalendarin();
+  }
+
+  function ndryshoMuajin(hapi) {
+    muajiAktual += hapi;
+    if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
+    if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
+    vizatoKalendarin();
+  }
+
+  async function dergoRezervimin(e) {
+    e.preventDefault();
+    if (!dataHyrjes || !dataDaljes) {
+      alert("Ju lutem zgjidhni datën e hyrjes dhe të daljes në kalendar!");
+      return;
+    }
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerText = "Duke regjistruar...";
+
+    const titulliProna = merrVl(pronaAktuale, ["titulli", "emri", "prona"]);
+    const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
+    const netet = Math.round((dataDaljes - dataHyrjes) / (1000 * 60 * 60 * 24));
+    const totali = (netet * cmimi).toFixed(2);
+
+    const payload = {
+      ID_Prona: titulliProna,
+      Emri_Klientit: document.getElementById('f-emri').value.trim(),
+      Emri_Mysafirit: document.getElementById('f-emri').value.trim(),
+      EMAIL_MYSAFIRIT: document.getElementById('f-email').value.trim(),
+      Tel_Klientit: document.getElementById('f-tel').value.trim(),
+      Data_Hyrjes: document.getElementById('f-hyrja').value,
+      Data_Daljes: document.getElementById('f-dalja').value,
+      NETET: netet,
+      "CMIMI PER NATE": cmimi,
+      "TOTALI EURO": totali,
+      SHUMA_PAGUAR: totali,
+      MENYRA_PAGESES: document.getElementById('f-pagesa').value
+    };
+
+    try {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      teGjithaRezervimet.push(payload);
+      llogaritDatatEZenaPerPronen(pronaAktuale);
+      pastroDatat();
+      document.getElementById('booking-form').reset();
+
+      const msgBox = document.getElementById('msg-success');
+      msgBox.innerHTML = "<strong>⏳ Kërkesa u regjistrua dhe datat u bllokuan përkohësisht për 5 minuta!</strong><br>Sapo administratori të konfirmojë pagesën tuaj, do të merrni email-in zyrtar të konfirmimit. <em>Vërejtje: Nëse pagesa nuk konfirmohet brenda 5 minutave, datat zhbllokohen automatikisht.</em>";
+      msgBox.style.display = 'block';
+    } catch (err) {
+      alert("Ndodhi një gabim gjatë dërgimit. Provoni përsëri.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Rezervo Tani";
+    }
+  }
+
+  ngarkoTeDhenat();
+</script>
+</body>
+</html> 
