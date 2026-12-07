@@ -253,157 +253,106 @@
     document.getElementById('auth-tel-box').style.display = mode === 'register' ? 'block' : 'none';
     document.getElementById('auth-modal').style.display = 'block';
   }
-<script>
-  const API_URL = "https://google.com";
-  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
 
-  let teGjithaPronat = [];
-  let teGjithaRezervimet = [];
-  let teGjitheUsers = [];
-  let perdoruesiAktual = JSON.parse(localStorage.getItem('qira24_user') || 'null');
-  let authMode = 'login';
-  let pronaAktuale = null;
-  let sot = new Date();
-  sot.setHours(0, 0, 0, 0);
-  let muajiAktual = sot.getMonth();
-  let vitiAktual = sot.getFullYear();
-  let dataHyrjes = null;
-  let dataDaljes = null;
-  let datatEZena = [];
+  async function procesoAuth(e) {
+    e.preventDefault();
+    const email = document.getElementById('a-email').value.trim();
+    const pass = document.getElementById('a-pass').value.trim();
+    const emri = document.getElementById('a-emri').value.trim() || email.split('@')[0];
+    const tel = document.getElementById('a-tel').value.trim();
 
-  function merrVl(obj, celesat) {
-    for (let k of Object.keys(obj)) {
-      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
-      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
-    }
-    return "";
-  }
-
-  function formatISO(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  function parseDateISO(str) {
-    if (!str) return null;
-    str = str.toString().trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-      const p = str.substring(0, 10).split('-');
-      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-    }
-    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
-      const p = str.split('.');
-      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
-    }
-    return null;
-  }
-
-  function perditesoNav() {
-    const nav = document.getElementById('nav-area');
-    if (perdoruesiAktual) {
-      const emri = perdoruesiAktual.emri || perdoruesiAktual.email;
-      nav.innerHTML = `
-        <span style="font-size:13px;font-weight:600;color:#334155;">👤 ${emri}</span>
-        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
-        <button class="btn-nav" onclick="dilNgaLlogaria()">Dil</button>
-      `;
+    if (authMode === 'login') {
+      const gjetur = teGjitheUsers.find(u => merrVl(u, ["email", "email_pronarit"]).toString().trim().toLowerCase() === email.toLowerCase());
+      if (!gjetur) {
+        alert("Ky email nuk është i regjistruar ende. Kliko 'Regjistrohu' për të hapur llogari.");
+        return;
+      }
+      perdoruesiAktual = { email: email, emri: merrVl(gjetur, ["emri", "name", "full_name"]) || emri };
+      localStorage.setItem('qira24_user', JSON.stringify(perdoruesiAktual));
+      perditesoNav();
+      mbyllTeGjitha();
     } else {
-      nav.innerHTML = `
-        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
-        <button class="btn-nav" onclick="hapAuth('login')">Hyr</button>
-        <button class="btn-nav" onclick="hapAuth('register')">Regjistrohu</button>
-      `;
+      const btn = document.getElementById('btn-auth');
+      btn.disabled = true;
+      btn.innerText = "Duke regjistruar...";
+      const payload = { veprimi: "regjistrim", Emri: emri, Email: email, Telefoni: tel, Password: pass };
+      await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      perdoruesiAktual = { email: email, emri: emri };
+      localStorage.setItem('qira24_user', JSON.stringify(perdoruesiAktual));
+      teGjitheUsers.push(payload);
+      perditesoNav();
+      btn.disabled = false;
+      btn.innerText = "Vazhdo";
+      mbyllTeGjitha();
+      alert("Llogaria u krijua me sukses!");
     }
   }
 
-  function mbyllTeGjitha() {
-    document.getElementById('prop-modal').style.display = 'none';
-    document.getElementById('auth-modal').style.display = 'none';
-    document.getElementById('host-modal').style.display = 'none';
-    pronaAktuale = null;
+  function dilNgaLlogaria() {
+    perdoruesiAktual = null;
+    localStorage.removeItem('qira24_user');
+    perditesoNav();
   }
 
-  function hapAuth(mode) {
-    authMode = mode;
-    document.getElementById('auth-title').innerText = mode === 'login' ? 'Hyr në Qira24' : 'Regjistrohu si Pronar';
-    document.getElementById('auth-name-box').style.display = mode === 'register' ? 'block' : 'none';
-    document.getElementById('auth-tel-box').style.display = mode === 'register' ? 'block' : 'none';
-    document.getElementById('auth-modal').style.display = 'block';
-  }
-<script>
-  const API_URL = "https://google.com";
-  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
-
-  let teGjithaPronat = [];
-  let teGjithaRezervimet = [];
-  let teGjitheUsers = [];
-  let perdoruesiAktual = JSON.parse(localStorage.getItem('qira24_user') || 'null');
-  let authMode = 'login';
-  let pronaAktuale = null;
-  let sot = new Date();
-  sot.setHours(0, 0, 0, 0);
-  let muajiAktual = sot.getMonth();
-  let vitiAktual = sot.getFullYear();
-  let dataHyrjes = null;
-  let dataDaljes = null;
-  let datatEZena = [];
-
-  function merrVl(obj, celesat) {
-    for (let k of Object.keys(obj)) {
-      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
-      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
+  function hapListoPronen() {
+    if (perdoruesiAktual && perdoruesiAktual.email) {
+      document.getElementById('p-email').value = perdoruesiAktual.email;
     }
-    return "";
+    document.getElementById('host-modal').style.display = 'block';
   }
 
-  function formatISO(d) {
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  async function shtoProneTeRe(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btn-host-submit');
+    btn.disabled = true;
+    btn.innerText = "Duke publikuar...";
+
+    const pronaRe = {
+      veprimi: "prona_re",
+      TITULLI: document.getElementById('p-titulli').value.trim(),
+      QYTETI: document.getElementById('p-qyteti').value.trim(),
+      SHTETI: document.getElementById('p-shteti').value.trim(),
+      CMIMI: parseFloat(document.getElementById('p-cmimi').value) || 50,
+      EMAIL_PRONARIT: document.getElementById('p-email').value.trim(),
+      FOTO_URL: document.getElementById('p-foto').value.trim(),
+      PAJISJET: document.getElementById('p-pajisjet').value.trim(),
+      PERSHKRIMI: document.getElementById('p-pershkrimi').value.trim(),
+      STATUSI: "aktiv"
+    };
+
+    await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(pronaRe) });
+    teGjithaPronat.push(pronaRe);
+    shfaqPronat(teGjithaPronat);
+    document.getElementById('host-form').reset();
+    btn.disabled = false;
+    btn.innerText = "Publiko Pronën";
+    mbyllTeGjitha();
+    alert("Prona u publikua me sukses dhe u shtua në Qira24!");
   }
 
-  function parseDateISO(str) {
-    if (!str) return null;
-    str = str.toString().trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-      const p = str.substring(0, 10).split('-');
-      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-    }
-    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
-      const p = str.split('.');
-      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
-    }
-    return null;
-  }
-
-  function perditesoNav() {
-    const nav = document.getElementById('nav-area');
-    if (perdoruesiAktual) {
-      const emri = perdoruesiAktual.emri || perdoruesiAktual.email;
-      nav.innerHTML = `
-        <span style="font-size:13px;font-weight:600;color:#334155;">👤 ${emri}</span>
-        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
-        <button class="btn-nav" onclick="dilNgaLlogaria()">Dil</button>
-      `;
-    } else {
-      nav.innerHTML = `
-        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
-        <button class="btn-nav" onclick="hapAuth('login')">Hyr</button>
-        <button class="btn-nav" onclick="hapAuth('register')">Regjistrohu</button>
-      `;
-    }
-  }
-
-  function mbyllTeGjitha() {
-    document.getElementById('prop-modal').style.display = 'none';
-    document.getElementById('auth-modal').style.display = 'none';
-    document.getElementById('host-modal').style.display = 'none';
-    pronaAktuale = null;
-  }
-
-  function hapAuth(mode) {
-    authMode = mode;
-    document.getElementById('auth-title').innerText = mode === 'login' ? 'Hyr në Qira24' : 'Regjistrohu si Pronar';
-    document.getElementById('auth-name-box').style.display = mode === 'register' ? 'block' : 'none';
-    document.getElementById('auth-tel-box').style.display = mode === 'register' ? 'block' : 'none';
-    document.getElementById('auth-modal').style.display = 'block';
+  function ngarkoTeDhenat() {
+    const cbName = "qira24Callback_" + Date.now();
+    window[cbName] = function(data) {
+      delete window[cbName];
+      teGjithaPronat = (data.pronat || []).filter(p => {
+        const st = merrVl(p, ["statusi"]).toString().toLowerCase();
+        return !st || st === "aktiv";
+      });
+      teGjithaRezervimet = data.rezervimet || [];
+      teGjitheUsers = data.users || [];
+      document.getElementById('loading').style.display = 'none';
+      shfaqPronat(teGjithaPronat);
+      if (pronaAktuale) {
+        llogaritDatatEZenaPerPronen(pronaAktuale);
+        vizatoKalendarin();
+      }
+    };
+    const s = document.createElement('script');
+    s.src = API_URL + "?callback=" + cbName;
+    s.onerror = function() {
+      document.getElementById('loading').innerText = "Gabim gjatë lidhjes me databazën. Ju lutem rifreskoni faqen.";
+    };
+    document.body.appendChild(s);
   }
   function shfaqPronat(lista) {
     const grid = document.getElementById('pronat-grid');
