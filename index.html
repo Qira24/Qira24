@@ -177,143 +177,234 @@
     </div>
   </div>
 </div>
-<div id="prop-modal" class="modal-bg">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="m-title" style="font-size: 19px;">Detajet e Pronës</h2>
-      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
-    </div>
-    <div class="modal-content">
-      <div>
-        <img id="m-img" class="prop-img" src="" alt="Prona" />
-        <div id="m-loc" style="color: #64748b; font-size: 14px; margin-bottom: 6px;"></div>
-        <div id="m-price" style="font-size: 20px; font-weight: 800; color: #2563eb; margin-bottom: 8px;"></div>
-        <div id="m-pajisjet" style="font-size: 13px; color: #475569; margin-bottom: 8px; font-weight: 600;"></div>
-        <p id="m-desc" style="font-size: 14px; color: #334155; line-height: 1.5; white-space: pre-line;"></p>
-      </div>
-      <div>
-        <div style="padding: 14px; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 14px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <button type="button" onclick="ndryshoMuajin(-1)" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-weight:bold;">‹</button>
-            <div id="cal-muaji-titulli" style="font-weight: 700;">Muaji Viti</div>
-            <button type="button" onclick="ndryshoMuajin(1)" style="background:#f1f5f9;border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;font-weight:bold;">›</button>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 600; color: #64748b; margin-bottom: 5px;">
-            <div>Hën</div><div>Mar</div><div>Mër</div><div>Enj</div><div>Pre</div><div>Sht</div><div>Die</div>
-          </div>
-          <div id="cal-ditet-grid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;"></div>
-          <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #64748b;">
-            <span>● Zgjedhur</span><span>● Zënë</span>
-            <button type="button" onclick="pastroDatat()" style="background:none;border:none;color:#2563eb;text-decoration:underline;cursor:pointer;">Pastro</button>
-          </div>
-          <div id="qira-box" style="margin-top: 10px; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; display: none;">
-            <div style="display: flex; justify-content: space-between; font-size: 13px; color: #166534;"><span id="qira-detaje">0 netë</span><span>✓</span></div>
-            <div style="display: flex; justify-content: space-between; font-weight: 800; color: #15803d; font-size: 17px;"><span>Totali:</span><span id="qira-total">€0.00</span></div>
-          </div>
-        </div>
-        <form id="booking-form" onsubmit="dergoRezervimin(event)">
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div class="form-group"><label>Hyrja</label><input type="text" id="f-hyrja" readonly required placeholder="Kalendari" /></div>
-            <div class="form-group"><label>Dalja</label><input type="text" id="f-dalja" readonly required placeholder="Kalendari" /></div>
-          </div>
-          <div class="form-group"><label>Emri dhe Mbiemri</label><input type="text" id="f-emri" required /></div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div class="form-group"><label>Email</label><input type="email" id="f-email" required /></div>
-            <div class="form-group"><label>Telefoni</label><input type="text" id="f-tel" required /></div>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <div class="form-group"><label>Pagesa</label><select id="f-pagesa"><option value="Transfer Bankar">Transfer Bankar</option><option value="Para në dorë (Cash)">Para në dorë (Cash)</option></select></div>
-            <div class="form-group"><label>Totali (€)</label><input type="text" id="f-shuma" readonly required /></div>
-          </div>
-          <button type="submit" id="btn-submit" class="btn-primary">Rezervo Tani</button>
-          <div id="msg-success" class="alert-msg"></div>
-        </form>
-      </div>
-    </div>
-  </div>
-</div>
+<script>
+  const API_URL = "https://google.com";
+  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
 
-<div id="auth-modal" class="modal-bg">
-  <div class="modal-sm">
-    <div class="modal-head">
-      <h2 id="auth-title" style="font-size: 18px;">Hyr në Qira24</h2>
-      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
-    </div>
-    <div style="padding: 20px;">
-      <form id="auth-form" onsubmit="procesoAuth(event)">
-        <div class="form-group" id="auth-name-box" style="display:none;">
-          <label>Emri i plotë / Kompania</label>
-          <input type="text" id="a-emri" placeholder="Shkruani emrin" />
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" id="a-email" required placeholder="email@shembull.com" />
-        </div>
-        <div class="form-group" id="auth-tel-box" style="display:none;">
-          <label>Telefoni / WhatsApp</label>
-          <input type="text" id="a-tel" placeholder="+383 44 ..." />
-        </div>
-        <div class="form-group">
-          <label>Fjalëkalimi</label>
-          <input type="password" id="a-pass" required placeholder="••••••••" />
-        </div>
-        <button type="submit" id="btn-auth" class="btn-primary">Vazhdo</button>
-      </form>
-    </div>
-  </div>
-</div>
+  let teGjithaPronat = [];
+  let teGjithaRezervimet = [];
+  let teGjitheUsers = [];
+  let perdoruesiAktual = JSON.parse(localStorage.getItem('qira24_user') || 'null');
+  let authMode = 'login';
+  let pronaAktuale = null;
+  let sot = new Date();
+  sot.setHours(0, 0, 0, 0);
+  let muajiAktual = sot.getMonth();
+  let vitiAktual = sot.getFullYear();
+  let dataHyrjes = null;
+  let dataDaljes = null;
+  let datatEZena = [];
 
-<div id="host-modal" class="modal-bg">
-  <div class="modal-sm" style="max-width: 540px;">
-    <div class="modal-head">
-      <h2 style="font-size: 18px;">Listo një Pronë të Re</h2>
-      <button class="close-btn" onclick="mbyllTeGjitha()">×</button>
-    </div>
-    <div style="padding: 20px;">
-      <form id="host-form" onsubmit="shtoProneTeRe(event)">
-        <div class="form-group"><label>Titulli i Pronës *</label><input type="text" id="p-titulli" required placeholder="p.sh. Apartament Luksoz Qendër" /></div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div class="form-group"><label>Qyteti *</label><input type="text" id="p-qyteti" required placeholder="Prishtinë / Sarandë" /></div>
-          <div class="form-group"><label>Shteti *</label><input type="text" id="p-shteti" required placeholder="Kosovë / Shqipëri" /></div>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div class="form-group"><label>Çmimi për natë (€) *</label><input type="number" id="p-cmimi" required placeholder="50" /></div>
-          <div class="form-group"><label>Email i Pronarit *</label><input type="email" id="p-email" required placeholder="pronari@email.com" /></div>
-        </div>
-        <div class="form-group"><label>Linku i Fotos Kryesore (URL) *</label><input type="url" id="p-foto" required placeholder="https://..." /></div>
-        <div class="form-group"><label>Pajisjet (Wi-Fi, Parking, Klimë...)</label><input type="text" id="p-pajisjet" placeholder="Wi-Fi, Parking, Kuzhinë, TV" /></div>
-        <div class="form-group"><label>Përshkrimi i Pronës</label><textarea id="p-pershkrimi" rows="3" placeholder="Detaje rreth apartamentit..."></textarea></div>
-        <button type="submit" id="btn-host-submit" class="btn-primary">Publiko Pronën</button>
-      </form>
-    </div>
-  </div>
-</div>
-  function ngarkoTeDhenat() {
-    perditesoNav();
-    const cbName = "qira24Callback_" + Date.now();
-    window[cbName] = function(data) {
-      delete window[cbName];
-      teGjithaPronat = (data.pronat || []).filter(p => {
-        const st = merrVl(p, ["statusi"]).toString().toLowerCase();
-        return !st || st === "aktiv";
-      });
-      teGjithaRezervimet = data.rezervimet || [];
-      teGjitheUsers = data.users || [];
-      document.getElementById('loading').style.display = 'none';
-      shfaqPronat(teGjithaPronat);
-      if (pronaAktuale) {
-        llogaritDatatEZenaPerPronen(pronaAktuale);
-        vizatoKalendarin();
-      }
-    };
-    const s = document.createElement('script');
-    s.src = API_URL + "?callback=" + cbName;
-    s.onerror = function() {
-      document.getElementById('loading').innerText = "Gabim gjatë lidhjes me databazën. Ju lutem rifreskoni faqen.";
-    };
-    document.body.appendChild(s);
+  function merrVl(obj, celesat) {
+    for (let k of Object.keys(obj)) {
+      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
+      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
+    }
+    return "";
   }
 
+  function formatISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function parseDateISO(str) {
+    if (!str) return null;
+    str = str.toString().trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      const p = str.substring(0, 10).split('-');
+      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    }
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
+      const p = str.split('.');
+      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+    }
+    return null;
+  }
+
+  function perditesoNav() {
+    const nav = document.getElementById('nav-area');
+    if (perdoruesiAktual) {
+      const emri = perdoruesiAktual.emri || perdoruesiAktual.email;
+      nav.innerHTML = `
+        <span style="font-size:13px;font-weight:600;color:#334155;">👤 ${emri}</span>
+        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+        <button class="btn-nav" onclick="dilNgaLlogaria()">Dil</button>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+        <button class="btn-nav" onclick="hapAuth('login')">Hyr</button>
+        <button class="btn-nav" onclick="hapAuth('register')">Regjistrohu</button>
+      `;
+    }
+  }
+
+  function mbyllTeGjitha() {
+    document.getElementById('prop-modal').style.display = 'none';
+    document.getElementById('auth-modal').style.display = 'none';
+    document.getElementById('host-modal').style.display = 'none';
+    pronaAktuale = null;
+  }
+
+  function hapAuth(mode) {
+    authMode = mode;
+    document.getElementById('auth-title').innerText = mode === 'login' ? 'Hyr në Qira24' : 'Regjistrohu si Pronar';
+    document.getElementById('auth-name-box').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-tel-box').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-modal').style.display = 'block';
+  }
+<script>
+  const API_URL = "https://google.com";
+  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
+
+  let teGjithaPronat = [];
+  let teGjithaRezervimet = [];
+  let teGjitheUsers = [];
+  let perdoruesiAktual = JSON.parse(localStorage.getItem('qira24_user') || 'null');
+  let authMode = 'login';
+  let pronaAktuale = null;
+  let sot = new Date();
+  sot.setHours(0, 0, 0, 0);
+  let muajiAktual = sot.getMonth();
+  let vitiAktual = sot.getFullYear();
+  let dataHyrjes = null;
+  let dataDaljes = null;
+  let datatEZena = [];
+
+  function merrVl(obj, celesat) {
+    for (let k of Object.keys(obj)) {
+      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
+      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
+    }
+    return "";
+  }
+
+  function formatISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function parseDateISO(str) {
+    if (!str) return null;
+    str = str.toString().trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      const p = str.substring(0, 10).split('-');
+      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    }
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
+      const p = str.split('.');
+      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+    }
+    return null;
+  }
+
+  function perditesoNav() {
+    const nav = document.getElementById('nav-area');
+    if (perdoruesiAktual) {
+      const emri = perdoruesiAktual.emri || perdoruesiAktual.email;
+      nav.innerHTML = `
+        <span style="font-size:13px;font-weight:600;color:#334155;">👤 ${emri}</span>
+        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+        <button class="btn-nav" onclick="dilNgaLlogaria()">Dil</button>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+        <button class="btn-nav" onclick="hapAuth('login')">Hyr</button>
+        <button class="btn-nav" onclick="hapAuth('register')">Regjistrohu</button>
+      `;
+    }
+  }
+
+  function mbyllTeGjitha() {
+    document.getElementById('prop-modal').style.display = 'none';
+    document.getElementById('auth-modal').style.display = 'none';
+    document.getElementById('host-modal').style.display = 'none';
+    pronaAktuale = null;
+  }
+
+  function hapAuth(mode) {
+    authMode = mode;
+    document.getElementById('auth-title').innerText = mode === 'login' ? 'Hyr në Qira24' : 'Regjistrohu si Pronar';
+    document.getElementById('auth-name-box').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-tel-box').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-modal').style.display = 'block';
+  }
+<script>
+  const API_URL = "https://google.com";
+  const muajtShqip = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"];
+
+  let teGjithaPronat = [];
+  let teGjithaRezervimet = [];
+  let teGjitheUsers = [];
+  let perdoruesiAktual = JSON.parse(localStorage.getItem('qira24_user') || 'null');
+  let authMode = 'login';
+  let pronaAktuale = null;
+  let sot = new Date();
+  sot.setHours(0, 0, 0, 0);
+  let muajiAktual = sot.getMonth();
+  let vitiAktual = sot.getFullYear();
+  let dataHyrjes = null;
+  let dataDaljes = null;
+  let datatEZena = [];
+
+  function merrVl(obj, celesat) {
+    for (let k of Object.keys(obj)) {
+      const kNorm = k.toLowerCase().replace(/\s+/g, "_");
+      if (celesat.includes(kNorm) && obj[k] !== "") return obj[k];
+    }
+    return "";
+  }
+
+  function formatISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function parseDateISO(str) {
+    if (!str) return null;
+    str = str.toString().trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+      const p = str.substring(0, 10).split('-');
+      return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+    }
+    if (/^\d{1,2}\.\d{1,2}\.\d{4}$/.test(str)) {
+      const p = str.split('.');
+      return new Date(parseInt(p[2], 10), parseInt(p[1], 10) - 1, parseInt(p[0], 10));
+    }
+    return null;
+  }
+
+  function perditesoNav() {
+    const nav = document.getElementById('nav-area');
+    if (perdoruesiAktual) {
+      const emri = perdoruesiAktual.emri || perdoruesiAktual.email;
+      nav.innerHTML = `
+        <span style="font-size:13px;font-weight:600;color:#334155;">👤 ${emri}</span>
+        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+        <button class="btn-nav" onclick="dilNgaLlogaria()">Dil</button>
+      `;
+    } else {
+      nav.innerHTML = `
+        <button class="btn-nav btn-host" onclick="hapListoPronen()">+ Listo Pronën</button>
+        <button class="btn-nav" onclick="hapAuth('login')">Hyr</button>
+        <button class="btn-nav" onclick="hapAuth('register')">Regjistrohu</button>
+      `;
+    }
+  }
+
+  function mbyllTeGjitha() {
+    document.getElementById('prop-modal').style.display = 'none';
+    document.getElementById('auth-modal').style.display = 'none';
+    document.getElementById('host-modal').style.display = 'none';
+    pronaAktuale = null;
+  }
+
+  function hapAuth(mode) {
+    authMode = mode;
+    document.getElementById('auth-title').innerText = mode === 'login' ? 'Hyr në Qira24' : 'Regjistrohu si Pronar';
+    document.getElementById('auth-name-box').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-tel-box').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('auth-modal').style.display = 'block';
+  }
   function shfaqPronat(lista) {
     const grid = document.getElementById('pronat-grid');
     grid.innerHTML = '';
@@ -511,33 +602,36 @@
 
       document.getElementById('f-hyrja').value = formatISO(dataHyrjes);
       document.getElementById('f-dalja').value = formatISO(dataDaljes);
-document.getElementById('f-shuma').value = totali.toFixed(2);
-}
-vizatoKalendarin();
-}
-function pastroDatat() {
-dataHyrjes = null;
-dataDaljes = null;
-document.getElementById('qira-box').style.display = 'none';
-document.getElementById('f-hyrja').value = '';
-document.getElementById('f-dalja').value = '';
-document.getElementById('f-shuma').value = '';
-vizatoKalendarin();
-}
-function ndryshoMuajin(hapi) {
-muajiAktual += hapi;
-if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
-if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
-vizatoKalendarin();
-}
-async function dergoRezervimin(e) {
-e.preventDefault();
-if (!dataHyrjes || !dataDaljes) {
-alert("Ju lutem zgjidhni datën e hyrjes dhe të daljes në kalendar!");
-return;
-}
-const btn = document.getElementById('btn-submit');
-btn.disabled = true;
+      document.getElementById('f-shuma').value = totali.toFixed(2);
+    }
+    vizatoKalendarin();
+  }
+
+  function pastroDatat() {
+    dataHyrjes = null;
+    dataDaljes = null;
+    document.getElementById('qira-box').style.display = 'none';
+    document.getElementById('f-hyrja').value = '';
+    document.getElementById('f-dalja').value = '';
+    document.getElementById('f-shuma').value = '';
+    vizatoKalendarin();
+  }
+
+  function ndryshoMuajin(hapi) {
+    muajiAktual += hapi;
+    if (muajiAktual > 11) { muajiAktual = 0; vitiAktual++; }
+    if (muajiAktual < 0) { muajiAktual = 11; vitiAktual--; }
+    vizatoKalendarin();
+  }
+
+  async function dergoRezervimin(e) {
+    e.preventDefault();
+    if (!dataHyrjes || !dataDaljes) {
+      alert("Ju lutem zgjidhni datën e hyrjes dhe të daljes në kalendar!");
+      return;
+    }
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
 btn.innerText = "Duke regjistruar...";
 const titulliProna = merrVl(pronaAktuale, ["titulli", "emri", "prona"]);
 const cmimi = parseFloat(merrVl(pronaAktuale, ["cmimi", "qmimi", "price"])) || 50;
@@ -580,4 +674,5 @@ btn.disabled = false;
 btn.innerText = "Rezervo Tani";
 }
 }
+perditesoNav();
 ngarkoTeDhenat();
